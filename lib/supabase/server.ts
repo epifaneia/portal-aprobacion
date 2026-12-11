@@ -8,8 +8,10 @@ import { supabaseEnv } from "./env";
  * Crea uno nuevo en cada petición: nunca lo compartas entre peticiones.
  */
 export async function createClient() {
-  const { url, key } = supabaseEnv();
+  // cookies() primero: así el prerender se detiene aquí (la ruta es dinámica)
+  // y el build no necesita las variables de Supabase.
   const cookieStore = await cookies();
+  const { url, key } = supabaseEnv();
 
   return createServerClient<Database>(url, key, {
     cookies: {
