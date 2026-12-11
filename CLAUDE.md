@@ -2,7 +2,7 @@
 
 # Portal de aprobación de creatividades
 
-La agencia sube piezas a un proyecto e invita al cliente por email. El cliente entra con un enlace mágico, comenta y aprueba o pide cambios. El plan completo está en `../PLAN.md`.
+La agencia sube piezas a un proyecto e invita al cliente por email. El cliente entra con un enlace mágico, comenta y aprueba o pide cambios. El plan de trabajo está en `../PLAN.md`, fuera del repositorio (solo existe en local).
 
 ## Stack
 

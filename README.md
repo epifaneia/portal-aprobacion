@@ -4,7 +4,7 @@ La agencia sube piezas (banners, posts, logos) a un proyecto e invita al cliente
 
 Está hecho con **Next.js 16 · React 19 · TypeScript · Supabase · Tailwind CSS** y construido con **Claude Code**.
 
-> 🚧 En construcción. Bloque 1 (base y autenticación) hecho. Plan completo en [`../PLAN.md`](../PLAN.md).
+> 🚧 En construcción. Hecho: base, autenticación y esquema con RLS. Siguiente: proyectos, subida de piezas e invitaciones.
 
 ## Arquitectura
 
