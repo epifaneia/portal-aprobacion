@@ -26,7 +26,7 @@ await db.exec(`
 `);
 
 await db.exec(readFileSync(schemaPath, 'utf8'));
-await db.exec(`grant all on all tables in schema public to anon, authenticated;`);
+// Los permisos de tabla los da la propia migración (no se añaden aquí).
 console.log('✓ schema.sql aplicado sin errores');
 
 const U = {

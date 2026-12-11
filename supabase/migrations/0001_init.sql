@@ -124,6 +124,14 @@ alter table public.project_clients enable row level security;
 alter table public.pieces          enable row level security;
 alter table public.comments        enable row level security;
 
+-- Permisos de la Data API, explícitos para no depender de la opción
+-- "Grant API access to new tables automatically" del proyecto.
+-- anon no recibe nada: toda la app requiere sesión.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete
+  on public.projects, public.project_clients, public.pieces, public.comments
+  to authenticated;
+
 -- projects: los ven la agencia y los clientes invitados; solo la agencia los gestiona.
 -- Ojo: aquí se usa owner_id directamente y no can_access_project(id). La función
 -- no ve la fila recién insertada, así que `insert ... returning` fallaría.
