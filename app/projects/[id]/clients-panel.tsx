@@ -16,8 +16,8 @@ export function ClientsPanel({
     <div className="flex flex-col gap-3 rounded-xl border border-foreground/10 p-4">
       <h2 className="font-semibold">Clientes</h2>
       <p className="text-sm text-foreground/70">
-        Invita por email. El cliente entra con un enlace mágico usando ese mismo
-        email y verá este proyecto.
+        Añade el email de tu cliente y compártele el enlace del portal: al
+        entrar con ese email verá este proyecto.
       </p>
       <InviteForm projectId={projectId} />
       {clients.length > 0 && (

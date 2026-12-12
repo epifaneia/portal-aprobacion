@@ -37,6 +37,21 @@ export async function sendMagicLink(
   });
 
   if (error) {
+    // Queda en los logs de Vercel (Functions) para poder diagnosticarlo.
+    console.error("signInWithOtp falló", {
+      code: error.code,
+      status: error.status,
+      message: error.message,
+    });
+
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return {
+        status: "error",
+        message:
+          "Se ha alcanzado el límite de emails de Supabase (en el plan gratuito " +
+          "son muy pocos por hora). Espera un rato y vuelve a intentarlo.",
+      };
+    }
     return {
       status: "error",
       message: "No se pudo enviar el enlace. Inténtalo de nuevo en un minuto.",

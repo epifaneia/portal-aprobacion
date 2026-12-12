@@ -83,7 +83,7 @@ export async function inviteClient(
   if (error) return fail("No se pudo enviar la invitación.");
 
   refresh();
-  return { status: "ok", message: `Invitado ${email.data}.` };
+  return { status: "ok", message: `Invitado: ${email.data}` };
 }
 
 export async function removeClient(rawProjectId: string, email: string) {
