@@ -4,7 +4,9 @@ La agencia sube piezas (banners, posts, logos) a un proyecto e invita al cliente
 
 Está hecho con **Next.js 16 · React 19 · TypeScript · Supabase · Tailwind CSS** y construido con **Claude Code**.
 
-> 🚧 En construcción. Hecho: base, autenticación y esquema con RLS. Siguiente: proyectos, subida de piezas e invitaciones.
+> 🚧 En construcción. Hecho: autenticación, esquema con RLS, proyectos, subida de piezas e invitaciones. Siguiente: vista del cliente (aprobar, pedir cambios y comentarios en tiempo real).
+>
+> Demo: https://portal-aprobacion.vercel.app
 
 ## Arquitectura
 
