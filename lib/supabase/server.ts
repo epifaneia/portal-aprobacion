@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 import { supabaseEnv } from "./env";
@@ -11,6 +12,10 @@ export async function createClient() {
   // cookies() primero: así el prerender se detiene aquí (la ruta es dinámica)
   // y el build no necesita las variables de Supabase.
   const cookieStore = await cookies();
+  // io(): lo que sigue es E/S real (red, y Date.now() para la caducidad del
+  // JWT). Sin esto, el prerender con cookies de Partial Prefetching llega a
+  // Date.now() dentro de auth-js y Next lo marca como error.
+  await io();
   const { url, key } = supabaseEnv();
 
   return createServerClient<Database>(url, key, {
