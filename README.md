@@ -12,6 +12,18 @@ Está hecho con **Next.js 16 · React 19 · TypeScript · Supabase · Tailwind C
 - **Cliente:** ve solo los proyectos a los que le han invitado. En cada pieza puede aprobar o pedir cambios (con comentario obligatorio) y conversar en un hilo.
 - **En directo:** el estado y los comentarios aparecen en la otra sesión sin recargar (Supabase Realtime). Si la agencia aplica los cambios, devuelve la pieza a "pendiente".
 
+## Capturas
+
+La agencia sube piezas, invita al cliente y ve el estado de cada pieza en directo:
+
+![Vista de la agencia: subida de piezas, clientes invitados y cuadrícula con estados](docs/agencia.png)
+
+El cliente solo ve los proyectos a los que le han invitado:
+
+![Vista del cliente: cuadrícula con piezas aprobadas, pendientes y con cambios](docs/cliente.png)
+
+_Las piezas son de una marca inventada, generadas para la demo. El email del cliente se ha sustituido en las capturas._
+
 ## Arquitectura
 
 - **Autorización en la base de datos.** Todas las tablas tienen RLS: el cliente solo ve los proyectos a los que le han invitado, y un usuario ajeno no ve nada, ni desde la UI ni llamando a la API con su token.
@@ -46,18 +58,27 @@ Aplica la migración en [PGlite](https://pglite.dev) (Postgres en WASM, sin Dock
 
 ## Cómo lo construí con Claude Code
 
-_Pendiente: se completa al terminar el proyecto._
+Lo hice en un fin de semana con [Claude Code](https://claude.com/claude-code), en bloques cortos que terminaban siempre en producción: base y autenticación, proyectos y subidas, flujo del cliente con tiempo real y, por último, la entrega. Mi experiencia previa es en Python. El proyecto sirve para demostrar que puedo trabajar con este stack apoyándome en un agente, sin perder el control de lo que se construye.
 
-Notas del camino, que se completarán al terminar:
+Cómo trabajamos:
+
+- **Plan primero y alcance cerrado.** Antes de escribir código acordamos un plan por bloques, cada uno con su criterio de "hecho cuando". Lo que no cabía en el fin de semana quedó en "Siguientes pasos".
+- **Reglas del proyecto en `CLAUDE.md`.** Ahí están el stack, los comandos que hay que pasar y las convenciones aprendidas por el camino, para que cada sesión parta de lo que ya se sabe.
+- **Verificación en cada paso.** Antes de cada commit se pasan tipos, lint, build y el test de RLS. Cada subida a `main` despliega en Vercel y se prueba en producción con cuentas reales: agencia, cliente y un usuario ajeno.
+- **Yo decido lo irreversible.** El agente propone, ejecuta y verifica, pero cada subida a producción, la configuración de cuentas y SMTP y las claves secretas pasan por mí. Las claves nunca pasan por el chat.
+
+Lo que salió del camino:
 
 - **RLS probado antes de tener base de datos.** El test con PGlite detectó un fallo en el primer borrador del esquema. La política SELECT de `projects` usaba una función `security definer` que no ve la fila recién insertada, así que `insert … returning` fallaba. Se corrigió comprobando `owner_id` directamente, y la regla quedó documentada en `CLAUDE.md`.
 - **Leer la documentación de la versión instalada.** Next.js 16.5 trae su documentación en `node_modules/next/dist/docs`, y `AGENTS.md` obliga a consultarla. Gracias a eso se usaron `proxy.ts` (antes `middleware.ts`), Cache Components con `<Suspense>` y `refresh()`.
+- **El build de Vercel falló al no tener variables de entorno.** El prerender llamaba a Supabase antes de leer las cookies. Se arregló leyendo `cookies()` primero, y desde entonces se comprueba que el build funciona sin variables.
 - **Errores reales en producción, reproducidos en local.** Los logs de Vercel mostraban `Date.now()` durante el prerender: con Partial Prefetching, `auth-js` comprobaba la caducidad del JWT. Se reprodujo con un Supabase simulado y una sesión falsa (3 errores) y se corrigió con `await io()` (0 errores).
-- **El enlace mágico fallaba al abrirlo en otra ventana.** El flujo PKCE guarda una clave en el navegador que pidió el enlace. Se pasó a plantillas con `token_hash`, que se verifican en el servidor.
+- **El enlace mágico fallaba al abrirlo en otra ventana.** El flujo PKCE guarda una clave en el navegador que pidió el enlace. Se pasó a plantillas con `token_hash`, que se verifican en el servidor. Antes hubo que pasar a un SMTP propio, porque el correo integrado de Supabase solo permite 2 emails por hora.
+- **Detalles que solo aparecen usándolo.** Al probarlo salieron un punto final que se colaba al copiar el email invitado y un enlace para el cliente que apuntaba a la URL de un despliegue concreto en lugar del dominio público. Los dos se corrigieron.
 
 ## Siguientes pasos (fuera del alcance del fin de semana)
 
-- Versiones de una misma pieza.
-- Notificaciones por email al cambiar el estado.
+- Versiones de una misma pieza, y renombrar o borrar piezas.
+- Enviar la invitación y los cambios de estado por email (hoy la agencia comparte el enlace).
 - Organizaciones y equipos.
 - Anotaciones sobre la imagen.
