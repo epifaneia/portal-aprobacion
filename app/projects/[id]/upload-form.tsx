@@ -4,6 +4,7 @@ import { useRef, useState, useTransition, type FormEvent } from "react";
 import { FormMessage } from "@/components/form-message";
 import { createPiece, type FormState } from "@/lib/actions/projects";
 import { createClient } from "@/lib/supabase/client";
+import { titleFromFileName } from "@/lib/piece-title";
 
 // Debe coincidir con allowed_mime_types y file_size_limit del bucket "pieces".
 const EXTENSIONS: Record<string, string> = {
@@ -44,7 +45,7 @@ export function UploadForm({ projectId }: { projectId: string }) {
       return;
     }
 
-    const title = typedTitle || file.name.replace(/\.[^.]+$/, "");
+    const title = typedTitle || titleFromFileName(file.name);
     const path = `${projectId}/${crypto.randomUUID()}.${ext}`;
 
     startTransition(async () => {

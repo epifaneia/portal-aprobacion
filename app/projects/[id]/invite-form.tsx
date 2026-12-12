@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { inviteClient, type FormState } from "@/lib/actions/projects";
+import { publicSiteUrl } from "@/lib/site-url";
 
 const initialState: FormState = { status: "idle" };
 
@@ -37,7 +38,7 @@ function ShareLink() {
   const [copied, setCopied] = useState(false);
   // Solo se pinta tras invitar (en el cliente); el fallback cubre el envío sin JS.
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const url = `${origin}/login`;
+  const url = `${publicSiteUrl(origin)}/login`;
 
   async function copy() {
     await navigator.clipboard.writeText(url);
