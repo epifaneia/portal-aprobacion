@@ -106,10 +106,10 @@ function PieceCard({ projectId, piece }: { projectId: string; piece: PieceWithUr
           <span className="truncate text-sm font-medium" title={piece.title}>
             {piece.title}
           </span>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <StatusBadge status={piece.status} />
             {piece.commentCount > 0 && (
-              <span className="text-xs text-foreground/60">
+              <span className="whitespace-nowrap text-xs text-foreground/60">
                 {piece.commentCount} {piece.commentCount === 1 ? "comentario" : "comentarios"}
               </span>
             )}
