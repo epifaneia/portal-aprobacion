@@ -17,7 +17,17 @@ export type ProjectSummary = {
   counts: StatusCounts;
 };
 
-export type PieceWithUrl = Tables<"pieces"> & { url: string | null };
+export type PieceWithUrl = Tables<"pieces"> & {
+  url: string | null;
+  commentCount: number;
+};
+
+export type PieceDetail = {
+  project: Pick<Tables<"projects">, "id" | "name" | "owner_id">;
+  piece: Tables<"pieces"> & { url: string | null };
+  comments: Tables<"comments">[];
+  viewer: { id: string; isOwner: boolean };
+};
 
 export type ProjectDetail = {
   project: Tables<"projects">;
@@ -86,7 +96,7 @@ export async function getProject(id: string): Promise<ProjectDetail | null> {
   const [piecesRes, clientsRes] = await Promise.all([
     supabase
       .from("pieces")
-      .select("*")
+      .select("*, comments(count)")
       .eq("project_id", id)
       .order("created_at", { ascending: false }),
     supabase
@@ -115,8 +125,45 @@ export async function getProject(id: string): Promise<ProjectDetail | null> {
   return {
     project,
     isOwner,
-    pieces: pieces.map((p) => ({ ...p, url: urls.get(p.storage_path) ?? null })),
+    pieces: pieces.map(({ comments, ...p }) => ({
+      ...p,
+      url: urls.get(p.storage_path) ?? null,
+      commentCount: comments[0]?.count ?? 0,
+    })),
     // Un cliente solo ve su propia invitación (RLS); la lista completa es para la agencia.
     clients: isOwner ? clientsRes.data : [],
+  };
+}
+
+/** Una pieza con su proyecto, URL firmada y comentarios (antiguos primero). */
+export async function getPiece(
+  projectId: string,
+  pieceId: string,
+): Promise<PieceDetail | null> {
+  if (!isUuid(projectId) || !isUuid(pieceId)) return null;
+
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("pieces")
+    .select("*, project:projects(id, name, owner_id), comments(*)")
+    .eq("id", pieceId)
+    .eq("project_id", projectId)
+    .order("created_at", { referencedTable: "comments", ascending: true })
+    .maybeSingle();
+  if (error) throw new Error(`No se pudo cargar la pieza: ${error.message}`);
+  if (!data || !data.project) return null; // no existe o RLS no te deja verla
+
+  const { project, comments, ...piece } = data;
+  const { data: signed } = await supabase.storage
+    .from("pieces")
+    .createSignedUrl(piece.storage_path, SIGNED_URL_TTL);
+
+  return {
+    project,
+    piece: { ...piece, url: signed?.signedUrl ?? null },
+    comments,
+    viewer: { id: user.id, isOwner: project.owner_id === user.id },
   };
 }

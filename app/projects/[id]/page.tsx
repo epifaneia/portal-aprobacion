@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { StatusBadge } from "@/components/status-badge";
 import { getProject, type PieceWithUrl } from "@/lib/data/projects";
 import { ClientsPanel } from "./clients-panel";
@@ -41,6 +42,9 @@ async function ProjectContent({
           <span className="rounded-full border border-foreground/15 px-2 py-0.5 text-xs text-foreground/70">
             {isOwner ? "Eres la agencia" : "Eres cliente"}
           </span>
+          <span className="ml-auto">
+            <RealtimeRefresh projectId={project.id} />
+          </span>
         </div>
       </div>
 
@@ -64,7 +68,7 @@ async function ProjectContent({
         ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {pieces.map((piece) => (
-              <PieceCard key={piece.id} piece={piece} />
+              <PieceCard key={piece.id} projectId={project.id} piece={piece} />
             ))}
           </ul>
         )}
@@ -73,33 +77,45 @@ async function ProjectContent({
   );
 }
 
-function PieceCard({ piece }: { piece: PieceWithUrl }) {
+function PieceCard({ projectId, piece }: { projectId: string; piece: PieceWithUrl }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-foreground/10">
-      <div className="relative aspect-square bg-foreground/5">
-        {piece.url ? (
-          // unoptimized: las URLs firmadas cambian en cada carga y no compensa
-          // pasarlas por el optimizador de imágenes de Vercel.
-          <Image
-            src={piece.url}
-            alt={piece.title}
-            fill
-            unoptimized
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover"
-          />
-        ) : (
-          <span className="absolute inset-0 grid place-items-center text-xs text-foreground/50">
-            Sin vista previa
+    <li>
+      <Link
+        href={`/projects/${projectId}/pieces/${piece.id}`}
+        className="flex h-full flex-col overflow-hidden rounded-xl border border-foreground/10 transition-colors hover:border-foreground/30"
+      >
+        <div className="relative aspect-square bg-foreground/5">
+          {piece.url ? (
+            // unoptimized: las URLs firmadas cambian en cada carga y no compensa
+            // pasarlas por el optimizador de imágenes de Vercel.
+            <Image
+              src={piece.url}
+              alt={piece.title}
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              className="object-cover"
+            />
+          ) : (
+            <span className="absolute inset-0 grid place-items-center text-xs text-foreground/50">
+              Sin vista previa
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5 p-3">
+          <span className="truncate text-sm font-medium" title={piece.title}>
+            {piece.title}
           </span>
-        )}
-      </div>
-      <div className="flex flex-col gap-1.5 p-3">
-        <span className="truncate text-sm font-medium" title={piece.title}>
-          {piece.title}
-        </span>
-        <StatusBadge status={piece.status} />
-      </div>
+          <div className="flex items-center justify-between gap-2">
+            <StatusBadge status={piece.status} />
+            {piece.commentCount > 0 && (
+              <span className="text-xs text-foreground/60">
+                {piece.commentCount} {piece.commentCount === 1 ? "comentario" : "comentarios"}
+              </span>
+            )}
+          </div>
+        </div>
+      </Link>
     </li>
   );
 }

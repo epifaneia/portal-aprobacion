@@ -29,5 +29,9 @@ La agencia sube piezas a un proyecto e invita al cliente por email. El cliente e
   - Crea siempre uno por petición.
 - Identidad en el servidor: `getCurrentUser()` de `lib/auth.ts`, que usa `getClaims()`. Nunca `getSession()`.
 - Con Cache Components, cualquier componente que lea cookies o la sesión va dentro de `<Suspense>`.
+- `createClient()` del servidor hace `await io()` tras `cookies()`. No lo quites: sin él, el prerender de Partial Prefetching llega a `Date.now()` dentro de `auth-js`.
+- Las rutas con `[param]` leen `params` dentro de `<Suspense>` (no hay `generateStaticParams`).
+- Tiempo real: `<RealtimeRefresh>` se suscribe a `postgres_changes` y llama a `router.refresh()`. No dupliques la lectura de datos en el cliente.
+- Subidas: del navegador directamente a Storage (por el límite de 4,5 MB de Vercel) y, después, la Server Action `createPiece`.
 - Las Server Actions validan con Zod, comprueban la sesión y devuelven un estado tipado. No lanzan errores hacia la UI.
 - La interfaz está en español.
